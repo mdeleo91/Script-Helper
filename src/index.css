@@ -1,0 +1,199 @@
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/700.css';
+@import 'tailwindcss';
+
+/* ============================================================
+   Global Typography System
+   - Everything is monospaced, simple text (14px base)
+   ============================================================ */
+html {
+  font-size: 14px;
+}
+
+:root {
+  --ui-font: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New',
+    monospace;
+
+  /* Dark palette (same variable names as the Digital DM Screen) */
+  --bg-deep: #191919;
+  --bg-primary: #202020;
+  --bg-secondary: #2c2c2c;
+  --bg-hover: #262626;
+  --border: #383838;
+  --text-primary: #d4d4d4;
+  --text-muted: #636363;
+
+  /* Index-card accent (the red rule line on a real index card) */
+  --accent: #c25b5b;
+
+  font-family: var(--ui-font);
+  line-height: 1.6;
+  font-weight: 400;
+  font-synthesis: weight style;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Layered so Tailwind utility classes (border-*, bg-*, text-*) still win */
+@layer base {
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background-color: var(--bg-deep);
+    color: var(--text-primary);
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+/* === Custom Scrollbar Styling === */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--text-muted);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-primary);
+}
+
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) transparent;
+}
+
+/* === TipTap / general content typography ===
+   All monospaced - headings differ only by size/weight, never typeface. */
+.EditorContent h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0.5rem 0 0.35rem;
+  color: var(--text-primary);
+}
+.EditorContent h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0.5rem 0 0.35rem;
+  color: var(--text-primary);
+}
+.EditorContent h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0.4rem 0 0.25rem;
+  color: var(--text-primary);
+}
+
+.EditorContent p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.EditorContent strong,
+.EditorContent b {
+  font-weight: 700;
+}
+
+.EditorContent em,
+.EditorContent i {
+  font-style: italic;
+}
+
+.EditorContent ul,
+.EditorContent ol {
+  padding-left: 1.25rem;
+  margin: 0.25rem 0;
+  color: var(--text-primary);
+}
+.EditorContent ul {
+  list-style: disc;
+}
+.EditorContent ol {
+  list-style: decimal;
+}
+
+.EditorContent li {
+  margin-bottom: 0.15rem;
+}
+
+.EditorContent blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.75rem;
+  font-style: italic;
+  color: var(--text-muted);
+  margin: 0.35rem 0;
+}
+
+.EditorContent pre {
+  background-color: rgba(0, 0, 0, 0.25);
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.35rem;
+  font-family: var(--ui-font);
+  font-size: 0.875rem;
+  overflow-x: auto;
+  margin: 0.35rem 0;
+  color: var(--text-primary);
+}
+
+.EditorContent code {
+  background-color: rgba(0, 0, 0, 0.25);
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.25rem;
+  font-family: var(--ui-font);
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.EditorContent hr {
+  border: none;
+  border-top: 1px dashed var(--border);
+  margin: 0.6rem 0;
+}
+
+/* The editor should fill its card body */
+.EditorContent .ProseMirror {
+  min-height: 100%;
+  outline: none;
+}
+
+/* Remove focus ring on all contenteditable elements (TipTap/ProseMirror) */
+[contenteditable]:focus,
+[contenteditable]:focus-visible,
+[contenteditable='true']:focus,
+[contenteditable='true']:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Ruled lines like a paper index card - kept subtle so text stays legible */
+.card-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(1.6em - 1px),
+    rgba(255, 255, 255, 0.045) calc(1.6em - 1px),
+    rgba(255, 255, 255, 0.045) 1.6em
+  );
+  background-attachment: local;
+}
