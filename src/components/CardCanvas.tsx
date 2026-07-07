@@ -342,6 +342,9 @@ function CardCanvas() {
 
   /** Panning (middle mouse or alt+drag) */
   const handlePanningStart = (e: React.MouseEvent) => {
+    // Edge UI (hit paths, delete button) stops mousedown propagation, so any
+    // mousedown that reaches the wrapper means "clicked elsewhere" - deselect.
+    setSelectedEdgeId(null);
     const t = e.target as HTMLElement | null;
     if (
       t &&
