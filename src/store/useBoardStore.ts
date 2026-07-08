@@ -46,6 +46,9 @@ type BoardStore = {
   removeEdge: (id: string) => void;
 
   clearBoard: () => void;
+
+  /** Replace the whole board at once - used when hydrating from the cloud */
+  hydrate: (cards: Record<string, ScriptCard>, edges: Record<string, CardEdge>) => void;
 };
 
 export const useBoardStore = create<BoardStore>()(
@@ -109,6 +112,8 @@ export const useBoardStore = create<BoardStore>()(
         }),
 
       clearBoard: () => set({ cards: {}, edges: {} }),
+
+      hydrate: (cards, edges) => set({ cards: cards ?? {}, edges: edges ?? {} }),
     }),
     { name: 'script-helper.board' }
   )

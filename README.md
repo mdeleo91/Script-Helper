@@ -23,6 +23,35 @@ Everything is set in plain monospaced type.
   its midpoint) to remove it. Lines follow cards live as you drag.
 - **Persistence** — the board (cards, connections, view position) is saved to
   localStorage automatically.
+- **Accounts + cloud sync (optional)** — wire up Supabase and the app gains
+  email/password login, with each user's board stored in Postgres behind Row
+  Level Security. Without Supabase keys it runs exactly as before, local-only.
+
+## Accounts & cloud sync (Supabase)
+
+Auth is **opt-in**. With no Supabase keys set, Script Helper runs in local-only
+mode (no login, board in localStorage). To turn on accounts and cross-device
+sync:
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. In the project, open **SQL → New query**, paste the contents of
+   [`supabase/schema.sql`](supabase/schema.sql), and run it. This creates a
+   per-user `boards` table locked down with Row Level Security.
+3. Copy `.env.example` to `.env` and fill in the two values from
+   **Settings → API** (`Project URL` and the `anon` `public` key):
+
+   ```bash
+   VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-anon-public-key
+   ```
+
+   Both are safe to ship in a frontend build — the anon key is guarded by RLS.
+4. For the deployed site, add those same two variables in your host's
+   environment settings (e.g. Vercel → Project → Settings → Environment
+   Variables) and redeploy.
+
+By default Supabase requires email confirmation on sign-up; you can turn that
+off under **Authentication → Providers → Email** while testing.
 
 ## Development
 
