@@ -23,6 +23,11 @@ Everything is set in plain monospaced type.
   its midpoint) to remove it. Lines follow cards live as you drag.
 - **Persistence** — the board (cards, connections, view position) is saved to
   localStorage automatically.
+- **Export / import** — `export` downloads the entire board (every card's
+  content, position, size, and color, plus all connections) as a portable
+  `.json` file; `import` loads one back, replacing the current board. Handy for
+  backups, sharing an outline, or moving between browsers. Both are in the
+  top-left toolbar and the canvas right-click menu.
 - **Accounts + cloud sync (optional)** — wire up Supabase and the app gains
   email/password login, with each user's board stored in Postgres behind Row
   Level Security. Without Supabase keys it runs exactly as before, local-only.

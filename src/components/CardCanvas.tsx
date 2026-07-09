@@ -9,6 +9,7 @@ import {
   type ScriptCard,
 } from '../store/useBoardStore';
 import { edgePath, edgeMidpoint, dragPath, type Rect, type Side } from '../utils/edgeGeometry';
+import { downloadBoard, parseBoardFile } from '../utils/boardIO';
 import RichTextEditor from './RichTextEditor';
 
 const GRID_SIZE = 20;
@@ -43,6 +44,7 @@ function CardCanvas() {
   const addEdge = useBoardStore(s => s.addEdge);
   const removeEdge = useBoardStore(s => s.removeEdge);
   const clearBoard = useBoardStore(s => s.clearBoard);
+  const hydrate = useBoardStore(s => s.hydrate);
 
   const [isPanning, setIsPanning] = useState(false);
   const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(null);
@@ -53,8 +55,11 @@ function CardCanvas() {
   const [editingTitleId, setEditingTitleId] = useState<string | null>(null);
   const [titleDraft, setTitleDraft] = useState('');
 
+  const [ioError, setIoError] = useState<string | null>(null);
+
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const cardDivRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const edgePathRefs = useRef<Map<string, SVGPathElement>>(new Map());
   const tempPathRef = useRef<SVGPathElement | null>(null);
@@ -603,6 +608,47 @@ function CardCanvas() {
     setMenuPos(null);
   };
 
+  /** Export / import the whole board (cards, positions, sizes, colors, connections) */
+  const handleExport = () => {
+    downloadBoard();
+    setMenuPos(null);
+  };
+
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+    setMenuPos(null);
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // let the same file be picked again later
+    if (!file) return;
+    try {
+      const { cards: nextCards, edges: nextEdges } = parseBoardFile(await file.text());
+      const hasExisting = Object.keys(useBoardStore.getState().cards).length > 0;
+      if (
+        hasExisting &&
+        !window.confirm('Importing replaces your current board. Continue?')
+      ) {
+        return;
+      }
+      hydrate(nextCards, nextEdges);
+      setSelectedEdgeId(null);
+      setZIndices({});
+      setTopZ(1);
+      setIoError(null);
+    } catch (err) {
+      setIoError(err instanceof Error ? err.message : 'Could not import that file.');
+    }
+  };
+
+  // Auto-dismiss the import error after a few seconds
+  useEffect(() => {
+    if (!ioError) return;
+    const t = window.setTimeout(() => setIoError(null), 5000);
+    return () => window.clearTimeout(t);
+  }, [ioError]);
+
   /** Title editing */
   const startTitleEdit = (card: ScriptCard) => {
     setEditingTitleId(card.id);
@@ -668,7 +714,39 @@ function CardCanvas() {
         >
           reset view
         </button>
+
+        <span className="mx-0.5 h-5 w-px bg-[var(--border)]" />
+
+        <button
+          onClick={handleExport}
+          disabled={!anyCards}
+          className="rounded-sm border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-1.5 hover:bg-[var(--bg-hover)] disabled:opacity-40"
+          title="Download the whole board (cards, positions, connections) as a .json file"
+        >
+          export
+        </button>
+        <button
+          onClick={handleImportClick}
+          className="rounded-sm border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-1.5 hover:bg-[var(--bg-hover)]"
+          title="Load a board from a .json file (replaces the current board)"
+        >
+          import
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={handleImportFile}
+        />
       </div>
+
+      {/* Import error toast */}
+      {ioError && (
+        <div className="fixed left-4 top-16 z-50 max-w-[320px] rounded-sm border border-[var(--accent)] bg-[var(--bg-deep)] px-3 py-2 text-xs text-[var(--accent)]">
+          {ioError}
+        </div>
+      )}
 
       {/* Hint */}
       <div className="pointer-events-none fixed bottom-3 right-4 z-50 text-[10px] text-[var(--text-muted)]">
@@ -910,7 +988,7 @@ function CardCanvas() {
           className="fixed z-[9999] min-w-[200px] whitespace-nowrap rounded-sm border border-[var(--bg-secondary)] bg-[var(--bg-deep)] p-1 text-xs shadow-lg"
           style={{
             left: Math.min(menuPos.x, window.innerWidth - 210),
-            top: Math.min(menuPos.y, window.innerHeight - 140),
+            top: Math.min(menuPos.y, window.innerHeight - 210),
           }}
           onContextMenu={e => e.preventDefault()}
         >
@@ -928,6 +1006,19 @@ function CardCanvas() {
             onClick={resetView}
           >
             reset view
+          </div>
+          <div className="my-1 h-px bg-[var(--bg-secondary)]" />
+          <div
+            className={`rounded px-3 py-1.5 ${anyCards ? 'cursor-pointer hover:bg-[var(--bg-hover)]' : 'cursor-default opacity-40'}`}
+            onClick={() => anyCards && handleExport()}
+          >
+            export board…
+          </div>
+          <div
+            className="cursor-pointer rounded px-3 py-1.5 hover:bg-[var(--bg-hover)]"
+            onClick={handleImportClick}
+          >
+            import board…
           </div>
           <div className="my-1 h-px bg-[var(--bg-secondary)]" />
           <div
