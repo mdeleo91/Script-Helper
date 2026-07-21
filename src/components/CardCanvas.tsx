@@ -698,7 +698,7 @@ function CardCanvas() {
       {/* Toolbar */}
       <div className="fixed left-4 top-4 z-50 flex items-center gap-2 text-xs">
         <span className="rounded-sm border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-1.5 font-bold tracking-widest">
-          SCRIPT HELPER
+          SCRIPT DUNK
         </span>
         <button
           onClick={createCardAtCenter}
@@ -759,7 +759,7 @@ function CardCanvas() {
         <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center">
           <div className="text-center text-[var(--text-muted)]">
             <div className="mb-2 text-lg font-bold tracking-widest text-[var(--text-primary)] opacity-70">
-              [ SCRIPT HELPER ]
+              [ SCRIPT DUNK ]
             </div>
             <div className="text-xs leading-relaxed">
               double-click anywhere to lay down your first index card

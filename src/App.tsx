@@ -1,4 +1,5 @@
 import CardCanvas from './components/CardCanvas';
+import WelcomeModal from './components/WelcomeModal';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
 import LoginScreen from './auth/LoginScreen';
 import AccountMenu from './auth/AccountMenu';
@@ -13,6 +14,7 @@ function Board() {
     <>
       <CardCanvas />
       {configured && user && <AccountMenu status={status} />}
+      <WelcomeModal />
     </>
   );
 }
