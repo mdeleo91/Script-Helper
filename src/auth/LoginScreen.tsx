@@ -49,7 +49,7 @@ export default function LoginScreen() {
       >
         {/* Header styled like an index card */}
         <div className="border-b border-[var(--border)] px-5 py-4">
-          <div className="text-sm font-bold tracking-widest">SCRIPT HELPER</div>
+          <div className="text-sm font-bold tracking-widest">SCRIPT DUNK</div>
           <div className="mt-0.5 h-[2px] w-14" style={{ backgroundColor: 'var(--accent)' }} />
           <div className="mt-2 text-xs text-[var(--text-muted)]">
             {mode === 'signin' ? 'Sign in to your boards' : 'Create an account'}
