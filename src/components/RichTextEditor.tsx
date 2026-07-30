@@ -32,7 +32,7 @@ const FormatContextMenu: React.FC<{
   }, [onClose]);
 
   const MENU_W = 185,
-    MENU_H = 320;
+    MENU_H = 360;
   const left = Math.min(pos.x, window.innerWidth - MENU_W - 8);
   const top = Math.min(pos.y, window.innerHeight - MENU_H - 8);
 
@@ -114,6 +114,33 @@ const FormatContextMenu: React.FC<{
         >
           ↪
         </button>
+      </div>
+
+      <div className={sep} />
+
+      {/* Text size row */}
+      <div className="flex items-center gap-0.5 px-2 py-1">
+        <button
+          type="button"
+          title="Body text"
+          onMouseDown={e => e.preventDefault()}
+          onClick={() => run(e => e.chain().focus().setParagraph().run())}
+          className={`${ico(editor.isActive('paragraph'))} text-[12px]`}
+        >
+          ¶
+        </button>
+        {([1, 2, 3] as const).map(level => (
+          <button
+            key={level}
+            type="button"
+            title={`Heading ${level}`}
+            onMouseDown={e => e.preventDefault()}
+            onClick={() => run(e => e.chain().focus().toggleHeading({ level }).run())}
+            className={`${ico(editor.isActive('heading', { level }))} text-[11px] font-bold`}
+          >
+            H{level}
+          </button>
+        ))}
       </div>
 
       <div className={sep} />
@@ -260,7 +287,7 @@ const RichTextEditor: React.FC<Props> = ({ value, onUpdate, placeholder = '…' 
 
   return (
     <div
-      className="relative h-full overflow-hidden text-[var(--text-primary)]"
+      className="relative flex flex-1 flex-col text-[var(--text-primary)]"
       onContextMenu={e => {
         e.preventDefault();
         e.stopPropagation();
@@ -274,11 +301,11 @@ const RichTextEditor: React.FC<Props> = ({ value, onUpdate, placeholder = '…' 
       )}
       <div
         onClick={() => editor.commands.focus()}
-        className="card-ruled h-full cursor-text overflow-y-auto px-3 py-2"
+        className="card-ruled flex flex-1 cursor-text flex-col px-3 py-2"
       >
         <EditorContent
           editor={editor}
-          className="EditorContent h-full max-w-none text-left text-xs leading-snug focus:outline-none"
+          className="EditorContent flex max-w-none flex-1 flex-col text-left text-xs leading-snug focus:outline-none"
         />
       </div>
 

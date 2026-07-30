@@ -148,6 +148,22 @@ function CardCanvas() {
     }, 500);
   }, []);
 
+  // Cards auto-grow with their content, so watch for size changes and keep the
+  // connection lines glued to the card edges while typing
+  useEffect(() => {
+    const observer = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        const id = (entry.target as HTMLElement).dataset.cardId;
+        if (id) redrawEdgesFor(id);
+      }
+    });
+    for (const el of Object.values(cardDivRefs.current)) {
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cards, edges]);
+
   // Restore last view on mount
   useEffect(() => {
     const view = loadView();
@@ -470,8 +486,9 @@ function CardCanvas() {
       const clampedW = Math.max(MIN_WIDTH, newWidth);
       const clampedH = Math.max(MIN_HEIGHT, newHeight);
 
+      // Height acts as a minimum - content can always push the card taller
       target.style.width = `${clampedW}px`;
-      target.style.height = `${clampedH}px`;
+      target.style.minHeight = `${clampedH}px`;
       target.style.left = `${newLeft}px`;
       target.style.top = `${newTop}px`;
 
@@ -788,13 +805,13 @@ function CardCanvas() {
           style={{ overflow: 'visible', pointerEvents: 'none' }}
         >
           {Object.values(edges).map(edge => {
-            const from = cards[edge.from];
-            const to = cards[edge.to];
+            if (!cards[edge.from] || !cards[edge.to]) return null;
+            // Measure the DOM so edges track cards that grew taller than their
+            // stored height (content pushes the card down as you type)
+            const from = getCardRect(edge.from);
+            const to = getCardRect(edge.to);
             if (!from || !to) return null;
-            const d = edgePath(
-              { x: from.x, y: from.y, width: from.width, height: from.height },
-              { x: to.x, y: to.y, width: to.width, height: to.height }
-            );
+            const d = edgePath(from, to);
             const isSelected = edge.id === selectedEdgeId;
             return (
               <g key={edge.id}>
@@ -871,7 +888,7 @@ function CardCanvas() {
                 left: card.x,
                 top: card.y,
                 width: `${card.width}px`,
-                height: `${card.height}px`,
+                minHeight: `${card.height}px`,
                 zIndex: zIndices[card.id] || 1,
                 backgroundColor: colors.bg,
                 border: `1px solid ${colors.border}`,
@@ -956,7 +973,7 @@ function CardCanvas() {
               />
 
               {/* Body */}
-              <div data-card-content="true" className="min-h-0 flex-1">
+              <div data-card-content="true" className="flex flex-1 flex-col">
                 <RichTextEditor
                   value={card.content}
                   onUpdate={html => updateCard(card.id, { content: html })}

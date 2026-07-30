@@ -171,9 +171,9 @@ html {
   margin: 0.6rem 0;
 }
 
-/* The editor should fill its card body */
+/* The editor should fill its card body (the card grows with the content) */
 .EditorContent .ProseMirror {
-  min-height: 100%;
+  flex: 1 1 auto;
   outline: none;
 }
 
