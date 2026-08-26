@@ -1,0 +1,36 @@
+# Pings the Supabase project every 3 days so the free-tier project never
+# crosses the 1-week inactivity threshold and gets auto-paused.
+#
+# Requires two repository secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_URL       — e.g. https://abcdefgh.supabase.co
+#   SUPABASE_ANON_KEY  — the anon public key (same values as the Vercel env vars)
+#
+# The query hits the boards table through the REST API; RLS means the anon key
+# gets an empty result back, but it still counts as database activity.
+
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: '17 9 */3 * *' # every 3rd day at 09:17 UTC
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query Supabase REST API
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "SUPABASE_URL / SUPABASE_ANON_KEY secrets are not set" >&2
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 30 \
+            "$SUPABASE_URL/rest/v1/boards?select=user_id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -o /dev/null
+          echo "Supabase pinged successfully"
